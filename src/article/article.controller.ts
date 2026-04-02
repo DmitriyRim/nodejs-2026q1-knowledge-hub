@@ -1,4 +1,4 @@
-import { Controller, Get, Query } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { Article } from './interfaces/article.interfaces';
 import { ArticleService } from './article.service';
 
@@ -18,5 +18,10 @@ export class ArticleController {
       ...(tag && { tag }),
     };
     return this.articleService.findAll(filterOptions);
+  }
+
+  @Get(':id')
+  async findOne(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    return this.articleService.findOne(id);
   }
 }

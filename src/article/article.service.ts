@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { Article } from './interfaces/article.interfaces';
 
 @Injectable()
@@ -11,5 +11,15 @@ export class ArticleService {
         ([key, value]) => article[key] === value,
       );
     });
+  }
+
+  findOne(id: string) {
+    const article = this.articles.find((article) => article.id === id);
+
+    if (!article) {
+      throw new NotFoundException('Article not found');
+    }
+
+    return article;
   }
 }
