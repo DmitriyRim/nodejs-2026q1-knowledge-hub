@@ -5,9 +5,13 @@ import {
   ParseUUIDPipe,
   HttpStatus,
   HttpException,
+  Post,
+  Body,
 } from '@nestjs/common';
 import { User } from './interfaces/user.interfaces';
 import { UserService } from './user.service';
+import { CreateUserDto } from './dto/create-user.dto';
+import { ValidatorPipe } from 'src/validator/validator.pipe';
 
 @Controller('user')
 export class UserController {
@@ -27,5 +31,10 @@ export class UserController {
     }
 
     return data;
+  }
+
+  @Post()
+  async create(@Body(new ValidatorPipe()) createUserDto: CreateUserDto) {
+    return this.usersService.create(createUserDto);
   }
 }
