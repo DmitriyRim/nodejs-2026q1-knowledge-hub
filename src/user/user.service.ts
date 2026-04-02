@@ -3,7 +3,7 @@ import {
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
-import { User } from './interfaces/user.interfaces';
+import { User, UserRole } from './interfaces/user.interfaces';
 import { CreateUserDto } from './dto/create-user.dto';
 import { randomUUID } from 'node:crypto';
 import { UpdatePasswordDto } from './dto/update-password.dto';
@@ -33,12 +33,13 @@ export class UserService {
       id,
       login: dto.login,
       password: dto.password,
-      role: dto.role,
+      role: dto.role || UserRole.VIEWER,
       createdAt: time,
       updatedAt: time,
     };
 
     this.users.push(user);
+    return this.removePasswordFromBody(user);
   }
 
   update(id: string, dto: UpdatePasswordDto) {
@@ -59,7 +60,7 @@ export class UserService {
 
     this.users.splice(userIndex, 1, updateUser);
 
-    return updateUser;
+    return this.removePasswordFromBody(updateUser);
   }
 
   delete(id: string) {
@@ -70,5 +71,12 @@ export class UserService {
     }
 
     this.users.splice(userIndex, 1);
+  }
+
+  removePasswordFromBody(user: User) {
+    const results = { ...user };
+
+    delete results.password;
+    return results;
   }
 }
