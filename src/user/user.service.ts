@@ -1,4 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { User } from './interfaces/user.interfaces';
 import { CreateUserDto } from './dto/create-user.dto';
 import { randomUUID } from 'node:crypto';
@@ -13,7 +17,13 @@ export class UserService {
   }
 
   findOne(id: string) {
-    return this.users.find((user) => user.id === id);
+    const user = this.users.find((user) => user.id === id);
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return user;
   }
 
   create(dto: CreateUserDto) {
@@ -34,17 +44,31 @@ export class UserService {
   update(id: string, dto: UpdatePasswordDto) {
     const userIndex = this.users.findIndex((user) => user.id === id);
 
-    if (userIndex === -1) return { statusCode: 404 };
-    if (this.users[userIndex].password !== dto.oldPassword)
-      return { statusCode: 403 };
+    if (userIndex === -1) {
+      throw new NotFoundException('User not found');
+    }
+    if (this.users[userIndex].password !== dto.oldPassword) {
+      throw new ForbiddenException('oldPassword is wrong');
+    }
 
     const updateUser: User = {
       ...this.users[userIndex],
       password: dto.newPassword,
+      updatedAt: Date.now(),
     };
 
     this.users.splice(userIndex, 1, updateUser);
 
-    return { statusCode: 200, data: updateUser };
+    return updateUser;
+  }
+
+  delete(id: string) {
+    const userIndex = this.users.findIndex((user) => user.id === id);
+
+    if (userIndex === -1) {
+      throw new NotFoundException('User not found');
+    }
+
+    this.users.splice(userIndex, 1);
   }
 }

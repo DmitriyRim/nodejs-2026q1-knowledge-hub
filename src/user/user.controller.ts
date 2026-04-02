@@ -3,11 +3,12 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
-  HttpStatus,
-  HttpException,
   Post,
   Body,
   Put,
+  Delete,
+  HttpStatus,
+  HttpCode,
 } from '@nestjs/common';
 import { User } from './interfaces/user.interfaces';
 import { UserService } from './user.service';
@@ -26,13 +27,7 @@ export class UserController {
 
   @Get(':id')
   async findOne(@Param('id', new ParseUUIDPipe()) id: string) {
-    const data = this.usersService.findOne(id);
-
-    if (!data) {
-      throw new HttpException('Not found', HttpStatus.NOT_FOUND);
-    }
-
-    return data;
+    return this.usersService.findOne(id);
   }
 
   @Post()
@@ -45,16 +40,12 @@ export class UserController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body(new ValidatorPipe()) updatePasswordDto: UpdatePasswordDto,
   ) {
-    const result = this.usersService.update(id, updatePasswordDto);
+    return this.usersService.update(id, updatePasswordDto);
+  }
 
-    if (result.statusCode === 404) {
-      throw new HttpException('Not found', HttpStatus.NOT_FOUND);
-    }
-
-    if (result.statusCode === 403) {
-      throw new HttpException('oldPassword is wrong', HttpStatus.FORBIDDEN);
-    }
-
-    return result.data;
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(@Param('id', new ParseUUIDPipe()) id: string) {
+    this.usersService.delete(id);
   }
 }
