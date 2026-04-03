@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -47,5 +50,11 @@ export class ArticleController {
     @Body(new ValidatorPipe()) updateArticleDto: CreateArticleDto,
   ) {
     return this.articleService.update(id, updateArticleDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(@Param('id', new ParseUUIDPipe()) id: string) {
+    this.articleService.delete(id);
   }
 }

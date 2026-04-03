@@ -63,4 +63,16 @@ export class ArticleService {
 
     return updateArticle;
   }
+
+  delete(id: string) {
+    const articleIndex = this.articles.findIndex(
+      (article) => article.id === id,
+    );
+
+    if (articleIndex === -1) {
+      throw new NotFoundException('Article not found');
+    }
+
+    this.articles.splice(articleIndex, 1);
+  }
 }
