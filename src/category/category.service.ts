@@ -48,4 +48,16 @@ export class CategoryService {
 
     return updateCategory;
   }
+
+  delete(id: string) {
+    const categoryIndex = this.categories.findIndex(
+      (category) => category.id === id,
+    );
+
+    if (categoryIndex === -1) {
+      throw new NotFoundException('Category not found');
+    }
+
+    this.categories.splice(categoryIndex, 1);
+  }
 }

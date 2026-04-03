@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   ParseUUIDPipe,
   Post,
@@ -39,5 +42,11 @@ export class CategoryController {
     @Body(new ValidatorPipe()) updateCategoryDto: CreateCategoryDto,
   ) {
     return this.categoryService.update(id, updateCategoryDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(@Param('id', new ParseUUIDPipe()) id: string) {
+    this.categoryService.delete(id);
   }
 }
