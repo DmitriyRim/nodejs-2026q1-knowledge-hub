@@ -5,6 +5,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
 } from '@nestjs/common';
 import { Category } from './interfaces/category.interfaces';
 import { CategoryService } from './category.service';
@@ -30,5 +31,13 @@ export class CategoryController {
     @Body(new ValidatorPipe()) createCategoryDto: CreateCategoryDto,
   ) {
     return this.categoryService.create(createCategoryDto);
+  }
+
+  @Put(':id')
+  async update(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body(new ValidatorPipe()) updateCategoryDto: CreateCategoryDto,
+  ) {
+    return this.categoryService.update(id, updateCategoryDto);
   }
 }

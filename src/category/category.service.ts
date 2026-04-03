@@ -31,4 +31,21 @@ export class CategoryService {
     this.categories.push(category);
     return category;
   }
+
+  update(id: string, dto: CreateCategoryDto) {
+    const categoryIndex = this.categories.findIndex((user) => user.id === id);
+
+    if (categoryIndex === -1) {
+      throw new NotFoundException('User not found');
+    }
+
+    const updateCategory: Category = {
+      ...this.categories[categoryIndex],
+      ...dto,
+    };
+
+    this.categories.splice(categoryIndex, 1, updateCategory);
+
+    return updateCategory;
+  }
 }
