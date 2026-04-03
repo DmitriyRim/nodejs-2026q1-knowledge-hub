@@ -5,6 +5,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
 } from '@nestjs/common';
 import { Article } from './interfaces/article.interfaces';
@@ -38,5 +39,13 @@ export class ArticleController {
   @Post()
   async create(@Body(new ValidatorPipe()) createArticleDto: CreateArticleDto) {
     return this.articleService.create(createArticleDto);
+  }
+
+  @Put(':id')
+  async update(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body(new ValidatorPipe()) updateArticleDto: CreateArticleDto,
+  ) {
+    return this.articleService.update(id, updateArticleDto);
   }
 }

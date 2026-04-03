@@ -43,4 +43,24 @@ export class ArticleService {
     this.articles.push(article);
     return article;
   }
+
+  update(id: string, dto: CreateArticleDto) {
+    const articleIndex = this.articles.findIndex(
+      (article) => article.id === id,
+    );
+
+    if (articleIndex === -1) {
+      throw new NotFoundException('Article not found');
+    }
+
+    const updateArticle: Article = {
+      ...this.articles[articleIndex],
+      ...dto,
+      updatedAt: Date.now(),
+    };
+
+    this.articles.splice(articleIndex, 1, updateArticle);
+
+    return updateArticle;
+  }
 }
