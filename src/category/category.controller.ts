@@ -1,6 +1,15 @@
-import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+} from '@nestjs/common';
 import { Category } from './interfaces/category.interfaces';
 import { CategoryService } from './category.service';
+import { ValidatorPipe } from 'src/validator/validator.pipe';
+import { CreateCategoryDto } from './dto/create-user.dto';
 
 @Controller('category')
 export class CategoryController {
@@ -14,5 +23,12 @@ export class CategoryController {
   @Get(':id')
   async findOne(@Param('id', new ParseUUIDPipe()) id: string) {
     return this.categoryService.findOne(id);
+  }
+
+  @Post()
+  async create(
+    @Body(new ValidatorPipe()) createCategoryDto: CreateCategoryDto,
+  ) {
+    return this.categoryService.create(createCategoryDto);
   }
 }

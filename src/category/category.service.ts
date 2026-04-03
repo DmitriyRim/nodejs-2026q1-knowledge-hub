@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Category } from './interfaces/category.interfaces';
+import { CreateCategoryDto } from './dto/create-user.dto';
+import { randomUUID } from 'node:crypto';
 
 @Injectable()
 export class CategoryService {
@@ -16,6 +18,17 @@ export class CategoryService {
       throw new NotFoundException('Category not found');
     }
 
+    return category;
+  }
+
+  create(dto: CreateCategoryDto) {
+    const id = randomUUID();
+    const category = {
+      id,
+      ...dto,
+    };
+
+    this.categories.push(category);
     return category;
   }
 }
