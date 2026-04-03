@@ -46,7 +46,7 @@ export class ArticleController {
 
   @Put(':id')
   async update(
-    @Param('id', new ParseUUIDPipe()) id: string,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body(new ValidatorPipe()) updateArticleDto: CreateArticleDto,
   ) {
     return this.articleService.update(id, updateArticleDto);
@@ -54,7 +54,7 @@ export class ArticleController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@Param('id', new ParseUUIDPipe()) id: string) {
+  async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
     this.articleService.delete(id);
   }
 }

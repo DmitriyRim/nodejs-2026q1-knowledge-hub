@@ -9,9 +9,12 @@ export class ArticleService {
 
   findAll(options: { [key: string]: string }): Article[] {
     return [...this.articles].filter((article) => {
-      return Object.entries(options).every(
-        ([key, value]) => article[key] === value,
-      );
+      return Object.entries(options).every(([key, value]) => {
+        if (key === 'tag') {
+          return article.tags.includes(value);
+        }
+        return article[key] === value;
+      });
     });
   }
 
@@ -39,7 +42,7 @@ export class ArticleService {
       createdAt: time,
       updatedAt: time,
     };
-
+    console.log(article);
     this.articles.push(article);
     return article;
   }
