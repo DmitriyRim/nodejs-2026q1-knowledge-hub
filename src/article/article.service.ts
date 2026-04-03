@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Article } from './interfaces/article.interfaces';
+import { Article, ArticleStatus } from './interfaces/article.interfaces';
+import { CreateArticleDto } from './dto/create-article.dto';
+import { randomUUID } from 'node:crypto';
 
 @Injectable()
 export class ArticleService {
@@ -20,6 +22,25 @@ export class ArticleService {
       throw new NotFoundException('Article not found');
     }
 
+    return article;
+  }
+
+  create(dto: CreateArticleDto) {
+    const id = randomUUID();
+    const time = Date.now();
+    const article = {
+      id,
+      title: dto.title,
+      content: dto.content,
+      status: dto.status ?? ArticleStatus.DRAFT,
+      authorId: dto.authorId ?? null,
+      categoryId: dto.categoryId ?? null,
+      tags: dto.tags ?? [],
+      createdAt: time,
+      updatedAt: time,
+    };
+
+    this.articles.push(article);
     return article;
   }
 }

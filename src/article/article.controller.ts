@@ -1,6 +1,16 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { Article } from './interfaces/article.interfaces';
 import { ArticleService } from './article.service';
+import { ValidatorPipe } from 'src/validator/validator.pipe';
+import { CreateArticleDto } from './dto/create-article.dto';
 
 @Controller('article')
 export class ArticleController {
@@ -23,5 +33,10 @@ export class ArticleController {
   @Get(':id')
   async findOne(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
     return this.articleService.findOne(id);
+  }
+
+  @Post()
+  async create(@Body(new ValidatorPipe()) createArticleDto: CreateArticleDto) {
+    return this.articleService.create(createArticleDto);
   }
 }
