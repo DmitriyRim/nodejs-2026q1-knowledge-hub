@@ -7,5 +7,6 @@ import { ArticleModule } from 'src/article/article.module';
   imports: [ArticleModule],
   controllers: [CommentController],
   providers: [CommentService],
+  exports: [CommentService],
 })
 export class CommentModule {}

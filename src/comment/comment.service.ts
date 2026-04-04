@@ -11,7 +11,7 @@ import { ArticleService } from 'src/article/article.service';
 @Injectable()
 export class CommentService {
   constructor(private articleService: ArticleService) {}
-  private readonly comments: Comment[] = [];
+  private comments: Comment[] = [];
 
   findAll(id: string) {
     return this.comments.filter((comment) => comment.id === id);
@@ -47,5 +47,11 @@ export class CommentService {
     }
 
     this.comments.splice(commentIndex, 1);
+  }
+
+  removeCommentByAuthor(authorId: string) {
+    this.comments = this.comments.filter(
+      (comment) => comment.authorId !== authorId,
+    );
   }
 }

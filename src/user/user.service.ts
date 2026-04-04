@@ -7,9 +7,15 @@ import { User, UserRole } from './interfaces/user.interfaces';
 import { CreateUserDto } from './dto/create-user.dto';
 import { randomUUID } from 'node:crypto';
 import { UpdatePasswordDto } from './dto/update-password.dto';
+import { CommentService } from 'src/comment/comment.service';
+import { ArticleService } from 'src/article/article.service';
 
 @Injectable()
 export class UserService {
+  constructor(
+    private articleService: ArticleService,
+    private commentService: CommentService,
+  ) {}
   private readonly users: User[] = [];
 
   findAll(): User[] {
@@ -70,6 +76,8 @@ export class UserService {
       throw new NotFoundException('User not found');
     }
 
+    this.articleService.removeAuthor(id);
+    this.commentService.removeCommentByAuthor(id);
     this.users.splice(userIndex, 1);
   }
 

@@ -84,4 +84,12 @@ export class ArticleService {
 
     return article ? true : false;
   }
+
+  removeAuthor(authorId: string) {
+    this.articles.forEach((article, index) => {
+      if (article.authorId === authorId) {
+        this.articles[index].authorId = null;
+      }
+    });
+  }
 }
