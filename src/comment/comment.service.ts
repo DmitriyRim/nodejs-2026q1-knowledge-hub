@@ -1,4 +1,8 @@
-import { Injectable, UnprocessableEntityException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from '@nestjs/common';
 import { Comment } from './interfaces/comment.interfaces';
 import { randomUUID } from 'node:crypto';
 import { CreateCommentDto } from './dto/create-comment.dto';
@@ -31,5 +35,17 @@ export class CommentService {
 
     this.comments.push(comment);
     return comment;
+  }
+
+  delete(id: string) {
+    const commentIndex = this.comments.findIndex(
+      (comment) => comment.id === id,
+    );
+
+    if (commentIndex === -1) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    this.comments.splice(commentIndex, 1);
   }
 }

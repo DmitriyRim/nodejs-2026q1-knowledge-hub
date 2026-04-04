@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { CommentService } from './comment.service';
 import { Comment } from './interfaces/comment.interfaces';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
@@ -16,5 +27,11 @@ export class CommentController {
   @Post()
   async create(@Body(new ValidatorPipe()) createCommentDto: CreateCommentDto) {
     return this.commentService.create(createCommentDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(@Param('id', new ParseUUIDPipe()) id: string) {
+    this.commentService.delete(id);
   }
 }
