@@ -78,4 +78,10 @@ export class ArticleService {
 
     this.articles.splice(articleIndex, 1);
   }
+
+  hasArticle(id: string): boolean {
+    const article = this.articles.find((article) => article.id === id);
+
+    return article ? true : false;
+  }
 }

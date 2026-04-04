@@ -1,11 +1,35 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { Comment } from './interfaces/comment.interfaces';
+import { randomUUID } from 'node:crypto';
+import { CreateCommentDto } from './dto/create-comment.dto';
+import { ArticleService } from 'src/article/article.service';
 
 @Injectable()
 export class CommentService {
+  constructor(private articleService: ArticleService) {}
   private readonly comments: Comment[] = [];
 
   findAll(id: string) {
     return this.comments.filter((comment) => comment.id === id);
+  }
+
+  create(dto: CreateCommentDto) {
+    if (!this.articleService.hasArticle(dto.articleId)) {
+      throw new UnprocessableEntityException(
+        `articleId = ${dto.articleId} doesn't exist`,
+      );
+    }
+
+    const id = randomUUID();
+    const time = Date.now();
+    const comment = {
+      id,
+      authorId: dto.articleId ?? null,
+      createdAt: time,
+      ...dto,
+    };
+
+    this.comments.push(comment);
+    return comment;
   }
 }

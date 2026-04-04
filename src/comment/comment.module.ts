@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
 import { CommentController } from './comment.controller';
-import { Comment } from './comment';
 import { CommentService } from './comment.service';
+import { ArticleModule } from 'src/article/article.module';
 
 @Module({
+  imports: [ArticleModule],
   controllers: [CommentController],
-  providers: [Comment, CommentService]
+  providers: [CommentService],
 })
 export class CommentModule {}
