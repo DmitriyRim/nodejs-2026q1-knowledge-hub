@@ -2,9 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Category } from './interfaces/category.interfaces';
 import { CreateCategoryDto } from './dto/create-user.dto';
 import { randomUUID } from 'node:crypto';
+import { ArticleService } from 'src/article/article.service';
 
 @Injectable()
 export class CategoryService {
+  constructor(private articleService: ArticleService) {}
   private readonly categories: Category[] = [];
 
   findAll() {
@@ -58,6 +60,7 @@ export class CategoryService {
       throw new NotFoundException('Category not found');
     }
 
+    this.articleService.deleteLinksById('categoryId', id);
     this.categories.splice(categoryIndex, 1);
   }
 }

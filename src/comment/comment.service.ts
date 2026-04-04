@@ -1,4 +1,6 @@
 import {
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
   UnprocessableEntityException,
@@ -10,7 +12,10 @@ import { ArticleService } from 'src/article/article.service';
 
 @Injectable()
 export class CommentService {
-  constructor(private articleService: ArticleService) {}
+  constructor(
+    @Inject(forwardRef(() => ArticleService))
+    private articleService: ArticleService,
+  ) {}
   private comments: Comment[] = [];
 
   findAll(id: string) {
@@ -49,9 +54,7 @@ export class CommentService {
     this.comments.splice(commentIndex, 1);
   }
 
-  removeCommentByAuthor(authorId: string) {
-    this.comments = this.comments.filter(
-      (comment) => comment.authorId !== authorId,
-    );
+  removeComments(key: 'authorId' | 'articleId', id: string) {
+    this.comments = this.comments.filter((comment) => comment[key] !== id);
   }
 }

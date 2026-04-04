@@ -76,8 +76,8 @@ export class UserService {
       throw new NotFoundException('User not found');
     }
 
-    this.articleService.removeAuthor(id);
-    this.commentService.removeCommentByAuthor(id);
+    this.articleService.deleteLinksById('authorId', id);
+    this.commentService.removeComments('authorId', id);
     this.users.splice(userIndex, 1);
   }
 

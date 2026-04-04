@@ -1,10 +1,20 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  forwardRef,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Article, ArticleStatus } from './interfaces/article.interfaces';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { randomUUID } from 'node:crypto';
+import { CommentService } from 'src/comment/comment.service';
 
 @Injectable()
 export class ArticleService {
+  constructor(
+    @Inject(forwardRef(() => CommentService))
+    private commentService: CommentService,
+  ) {}
   private readonly articles: Article[] = [];
 
   findAll(options: { [key: string]: string }): Article[] {
@@ -76,6 +86,7 @@ export class ArticleService {
       throw new NotFoundException('Article not found');
     }
 
+    this.commentService.removeComments('articleId', id);
     this.articles.splice(articleIndex, 1);
   }
 
@@ -85,10 +96,10 @@ export class ArticleService {
     return article ? true : false;
   }
 
-  removeAuthor(authorId: string) {
+  deleteLinksById(key: 'authorId' | 'categoryId', id: string) {
     this.articles.forEach((article, index) => {
-      if (article.authorId === authorId) {
-        this.articles[index].authorId = null;
+      if (article[key] === id) {
+        this.articles[index][key] = null;
       }
     });
   }
