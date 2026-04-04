@@ -52,7 +52,7 @@ export class ArticleService {
       createdAt: time,
       updatedAt: time,
     };
-    console.log(article);
+
     this.articles.push(article);
     return article;
   }

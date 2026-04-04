@@ -19,7 +19,18 @@ export class CommentService {
   private comments: Comment[] = [];
 
   findAll(id: string) {
-    return this.comments.filter((comment) => comment.id === id);
+    console.log(this.comments);
+    return this.comments.filter((comment) => comment.articleId === id);
+  }
+
+  findOne(id: string): Comment {
+    const comment = this.comments.find((comment) => comment.id === id);
+
+    if (!comment) {
+      throw new NotFoundException('Comment not found');
+    }
+
+    return comment;
   }
 
   create(dto: CreateCommentDto) {

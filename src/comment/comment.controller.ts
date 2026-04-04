@@ -24,6 +24,11 @@ export class CommentController {
     return this.commentService.findAll(articleId);
   }
 
+  @Get(':id')
+  async findOne(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
+    return this.commentService.findOne(id);
+  }
+
   @Post()
   async create(@Body(new ValidatorPipe()) createCommentDto: CreateCommentDto) {
     return this.commentService.create(createCommentDto);
@@ -31,7 +36,7 @@ export class CommentController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async delete(@Param('id', new ParseUUIDPipe()) id: string) {
+  async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
     this.commentService.delete(id);
   }
 }
