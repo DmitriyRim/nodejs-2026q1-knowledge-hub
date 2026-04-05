@@ -15,11 +15,15 @@ import { Article } from './interfaces/article.interfaces';
 import { ArticleService } from './article.service';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
 import { CreateArticleDto } from './dto/create-article.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('article')
 export class ArticleController {
   constructor(private articleService: ArticleService) {}
 
+  @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'categoryId', required: false })
+  @ApiQuery({ name: 'tag', required: false })
   @Get()
   async findAll(
     @Query('status') status: string,
