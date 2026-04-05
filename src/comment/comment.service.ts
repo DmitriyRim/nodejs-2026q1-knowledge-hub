@@ -9,6 +9,7 @@ import { Comment } from './interfaces/comment.interfaces';
 import { randomUUID } from 'node:crypto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { ArticleService } from 'src/article/article.service';
+import { paginate, PaginatedOption } from 'src/utils/pagination';
 
 @Injectable()
 export class CommentService {
@@ -18,9 +19,15 @@ export class CommentService {
   ) {}
   private comments: Comment[] = [];
 
-  findAll(id: string) {
-    console.log(this.comments);
-    return this.comments.filter((comment) => comment.articleId === id);
+  findAll(id: string, options: PaginatedOption) {
+    const comments = this.comments.filter(
+      (comment) => comment.articleId === id,
+    );
+
+    if (options.limit && +options.limit > 0) {
+      return paginate(options, comments);
+    }
+    return comments;
   }
 
   findOne(id: string): Comment {

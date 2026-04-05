@@ -11,7 +11,6 @@ import {
   Put,
   Query,
 } from '@nestjs/common';
-import { Article } from './interfaces/article.interfaces';
 import { ArticleService } from './article.service';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
 import { CreateArticleDto } from './dto/create-article.dto';
@@ -24,16 +23,22 @@ export class ArticleController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'categoryId', required: false })
   @ApiQuery({ name: 'tag', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'page', required: false })
   @Get()
   async findAll(
     @Query('status') status: string,
     @Query('categoryId') categoryId: string,
     @Query('tag') tag: string,
-  ): Promise<Article[]> {
+    @Query('page') page: string,
+    @Query('limit') limit: string,
+  ) {
     const filterOptions = {
       ...(status && { status }),
       ...(categoryId && { categoryId }),
       ...(tag && { tag }),
+      ...(limit && { limit }),
+      ...(page && { page }),
     };
     return this.articleService.findAll(filterOptions);
   }

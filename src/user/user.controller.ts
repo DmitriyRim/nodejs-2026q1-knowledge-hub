@@ -9,20 +9,23 @@ import {
   Delete,
   HttpStatus,
   HttpCode,
+  Query,
 } from '@nestjs/common';
-import { User } from './interfaces/user.interfaces';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
 import { UpdatePasswordDto } from './dto/update-password.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('user')
 export class UserController {
   constructor(private usersService: UserService) {}
 
   @Get()
-  async findAll(): Promise<User[]> {
-    return this.usersService.findAll();
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  async findAll(@Query('page') page: string, @Query('limit') limit: string) {
+    return this.usersService.findAll({ page, limit });
   }
 
   @Get(':id')

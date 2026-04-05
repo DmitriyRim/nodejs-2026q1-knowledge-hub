@@ -11,17 +11,24 @@ import {
   Query,
 } from '@nestjs/common';
 import { CommentService } from './comment.service';
-import { Comment } from './interfaces/comment.interfaces';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
 import { CreateCommentDto } from './dto/create-comment.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('comment')
 export class CommentController {
   constructor(private commentService: CommentService) {}
 
   @Get()
-  async findAll(@Query('articleId') articleId: string): Promise<Comment[]> {
-    return this.commentService.findAll(articleId);
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'articleId' })
+  async findAll(
+    @Query('articleId') articleId: string,
+    @Query('page') page: string,
+    @Query('limit') limit: string,
+  ) {
+    return this.commentService.findAll(articleId, { page, limit });
   }
 
   @Get(':id')

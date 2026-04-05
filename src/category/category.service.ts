@@ -3,13 +3,17 @@ import { Category } from './interfaces/category.interfaces';
 import { CreateCategoryDto } from './dto/create-user.dto';
 import { randomUUID } from 'node:crypto';
 import { ArticleService } from 'src/article/article.service';
+import { paginate, PaginatedOption } from 'src/utils/pagination';
 
 @Injectable()
 export class CategoryService {
   constructor(private articleService: ArticleService) {}
   private readonly categories: Category[] = [];
 
-  findAll() {
+  findAll(options: PaginatedOption) {
+    if (options.limit && +options.limit > 0) {
+      return paginate(options, this.categories);
+    }
     return this.categories;
   }
 

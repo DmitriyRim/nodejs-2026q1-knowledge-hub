@@ -9,6 +9,11 @@ import { randomUUID } from 'node:crypto';
 import { UpdatePasswordDto } from './dto/update-password.dto';
 import { CommentService } from 'src/comment/comment.service';
 import { ArticleService } from 'src/article/article.service';
+import {
+  paginate,
+  PaginatedOption,
+  PaginatedResponse,
+} from 'src/utils/pagination';
 
 @Injectable()
 export class UserService {
@@ -18,8 +23,14 @@ export class UserService {
   ) {}
   private readonly users: User[] = [];
 
-  findAll(): User[] {
-    return this.users;
+  findAll(options: PaginatedOption): User[] | PaginatedResponse<User> {
+    if (options.limit && +options.limit > 0) {
+      return paginate(
+        options,
+        this.users.map((user) => this.removePasswordFromBody(user)),
+      );
+    }
+    return this.users.map((user) => this.removePasswordFromBody(user));
   }
 
   findOne(id: string) {
@@ -29,7 +40,7 @@ export class UserService {
       throw new NotFoundException('User not found');
     }
 
-    return user;
+    return this.removePasswordFromBody(user);
   }
 
   create(dto: CreateUserDto) {

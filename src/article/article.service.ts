@@ -8,6 +8,7 @@ import { Article, ArticleStatus } from './interfaces/article.interfaces';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { randomUUID } from 'node:crypto';
 import { CommentService } from 'src/comment/comment.service';
+import { paginate, PaginatedResponse } from 'src/utils/pagination';
 
 @Injectable()
 export class ArticleService {
@@ -17,8 +18,10 @@ export class ArticleService {
   ) {}
   private readonly articles: Article[] = [];
 
-  findAll(options: { [key: string]: string }): Article[] {
-    return [...this.articles].filter((article) => {
+  findAll(options: {
+    [key: string]: string;
+  }): Article[] | PaginatedResponse<Article> {
+    const articles = [...this.articles].filter((article) => {
       return Object.entries(options).every(([key, value]) => {
         if (key === 'tag') {
           return article.tags.includes(value);
@@ -26,6 +29,12 @@ export class ArticleService {
         return article[key] === value;
       });
     });
+
+    if (options.limit && +options.limit > 0) {
+      return paginate(options, articles);
+    }
+
+    return articles;
   }
 
   findOne(id: string) {

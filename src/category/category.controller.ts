@@ -9,19 +9,22 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
 } from '@nestjs/common';
-import { Category } from './interfaces/category.interfaces';
 import { CategoryService } from './category.service';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
 import { CreateCategoryDto } from './dto/create-user.dto';
+import { ApiQuery } from '@nestjs/swagger';
 
 @Controller('category')
 export class CategoryController {
   constructor(private categoryService: CategoryService) {}
 
   @Get()
-  async findAll(): Promise<Category[]> {
-    return this.categoryService.findAll();
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  async findAll(@Query('page') page: string, @Query('limit') limit: string) {
+    return this.categoryService.findAll({ page, limit });
   }
 
   @Get(':id')
