@@ -1,0 +1,55 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
+import { CategoryService } from './category.service';
+import { ValidatorPipe } from 'src/validator/validator.pipe';
+import { CreateCategoryDto } from './dto/create-user.dto';
+import { ApiQuery } from '@nestjs/swagger';
+
+@Controller('category')
+export class CategoryController {
+  constructor(private categoryService: CategoryService) {}
+
+  @Get()
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  async findAll(@Query('page') page: string, @Query('limit') limit: string) {
+    return this.categoryService.findAll({ page, limit });
+  }
+
+  @Get(':id')
+  async findOne(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.categoryService.findOne(id);
+  }
+
+  @Post()
+  async create(
+    @Body(new ValidatorPipe()) createCategoryDto: CreateCategoryDto,
+  ) {
+    return this.categoryService.create(createCategoryDto);
+  }
+
+  @Put(':id')
+  async update(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body(new ValidatorPipe()) updateCategoryDto: CreateCategoryDto,
+  ) {
+    return this.categoryService.update(id, updateCategoryDto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async delete(@Param('id', new ParseUUIDPipe()) id: string) {
+    this.categoryService.delete(id);
+  }
+}
