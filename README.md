@@ -1,5 +1,13 @@
 # Knowledge Hub
 
+## Docker
+- Docker Hub image - [link](https://hub.docker.com/repository/docker/rimfis/nodejs-2026q1-knowledge-hub/image-management).
+- Security scanning(`docker scout cves <image>`):
+  - CRITICAL  0
+  - HIGH      15
+  - MEDIUM    10
+  - LOW       2
+
 ## Prerequisites
 
 - Git - [Download & Install Git](https://git-scm.com/downloads).
