@@ -37,7 +37,7 @@ model User {
 
 model Article {
   id String @id @default(uuid())
-  title String
+  title String 
   content String
   status ArticleStatus    @default(DRAFT)
 
@@ -55,7 +55,7 @@ model Article {
 
 model Category {
   id String @id @default(uuid())
-  name String
+  name String @unique
   description String
   articles Article[]
 }
