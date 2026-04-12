@@ -27,9 +27,10 @@ npm install
 
 ## Running application
 
-```
-npm start
-```
+1. Rename the ".env.example" file to ".env"
+2. Run `npx prisma generate` after schema changes
+3. Run containers `docker compose up`
+4. Seed Script `npx prisma db seed`
 
 After starting the app on port (4000 as default) you can open
 in your browser OpenAPI documentation by typing http://localhost:4000/doc/.
