@@ -1,24 +1,14 @@
 import {
-  forwardRef,
-  Inject,
   Injectable,
   NotFoundException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { Comment } from './interfaces/comment.interfaces';
 import { CreateCommentDto } from './dto/create-comment.dto';
-import { ArticleService } from 'src/article/article.service';
 import { paginate, PaginatedOption } from 'src/utils/pagination';
 import { prisma } from 'lib/prisma';
 
 @Injectable()
 export class CommentService {
-  constructor(
-    @Inject(forwardRef(() => ArticleService))
-    private articleService: ArticleService,
-  ) {}
-  private comments: Comment[] = [];
-
   async findAll(id: string, options: PaginatedOption) {
     const comments = await prisma.comment.findMany({
       where: { articleId: id },
@@ -64,16 +54,16 @@ export class CommentService {
   }
 
   async delete(id: string) {
-    const result = await prisma.user.deleteMany({
+    const comment = await prisma.comment.findUnique({
       where: { id },
     });
 
-    if (result.count === 0) {
-      throw new NotFoundException('User not found');
+    if (!comment) {
+      throw new NotFoundException('Comment not found');
     }
-  }
 
-  removeComments(key: 'authorId' | 'articleId', id: string) {
-    this.comments = this.comments.filter((comment) => comment[key] !== id);
+    await prisma.comment.delete({
+      where: { id },
+    });
   }
 }

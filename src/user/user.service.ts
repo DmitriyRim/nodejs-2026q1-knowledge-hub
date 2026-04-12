@@ -98,13 +98,17 @@ export class UserService {
   }
 
   async delete(id: string) {
-    const result = await prisma.user.deleteMany({
+    const user = await prisma.user.findUnique({
       where: { id },
     });
 
-    if (result.count === 0) {
+    if (!user) {
       throw new NotFoundException('User not found');
     }
+
+    await prisma.user.delete({
+      where: { id },
+    });
   }
 
   removePasswordFromBody(user) {

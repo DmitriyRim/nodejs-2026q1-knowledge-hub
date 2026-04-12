@@ -1,12 +1,5 @@
-import {
-  forwardRef,
-  Inject,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { Article } from './interfaces/article.interfaces';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateArticleDto } from './dto/create-article.dto';
-import { CommentService } from 'src/comment/comment.service';
 import { paginate } from 'src/utils/pagination';
 import { prisma } from 'lib/prisma';
 import {
@@ -16,12 +9,6 @@ import {
 
 @Injectable()
 export class ArticleService {
-  constructor(
-    @Inject(forwardRef(() => CommentService))
-    private commentService: CommentService,
-  ) {}
-  private readonly articles: Article[] = [];
-
   async findAll(options: { [key: string]: string }) {
     const tag = options?.tag;
     let articles: PrismaArticle[];
@@ -116,26 +103,16 @@ export class ArticleService {
   }
 
   async delete(id: string) {
-    const result = await prisma.article.deleteMany({
+    const article = await prisma.article.findUnique({
       where: { id },
     });
 
-    if (result.count === 0) {
+    if (!article) {
       throw new NotFoundException('Article not found');
     }
-  }
 
-  hasArticle(id: string): boolean {
-    const article = this.articles.find((article) => article.id === id);
-
-    return article ? true : false;
-  }
-
-  deleteLinksById(key: 'authorId' | 'categoryId', id: string) {
-    this.articles.forEach((article, index) => {
-      if (article[key] === id) {
-        this.articles[index][key] = null;
-      }
+    await prisma.article.delete({
+      where: { id },
     });
   }
 }

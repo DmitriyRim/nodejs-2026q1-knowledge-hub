@@ -52,17 +52,21 @@ export class CategoryService {
       });
       return category;
     } catch (error) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException('Category not found');
     }
   }
 
   async delete(id: string) {
-    const result = await prisma.category.deleteMany({
+    const category = await prisma.category.findUnique({
       where: { id },
     });
 
-    if (result.count === 0) {
+    if (category) {
       throw new NotFoundException('Category not found');
     }
+
+    await prisma.category.delete({
+      where: { id },
+    });
   }
 }
