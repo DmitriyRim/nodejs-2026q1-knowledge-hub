@@ -1,24 +1,29 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Category } from './interfaces/category.interfaces';
 import { CreateCategoryDto } from './dto/create-user.dto';
-import { randomUUID } from 'node:crypto';
 import { ArticleService } from 'src/article/article.service';
 import { paginate, PaginatedOption } from 'src/utils/pagination';
+import { prisma } from 'lib/prisma';
 
 @Injectable()
 export class CategoryService {
   constructor(private articleService: ArticleService) {}
   private readonly categories: Category[] = [];
 
-  findAll(options: PaginatedOption) {
+  async findAll(options: PaginatedOption) {
+    const categories = await prisma.category.findMany();
+
     if (options.limit && +options.limit > 0) {
-      return paginate(options, this.categories);
+      return paginate(options, categories);
     }
-    return this.categories;
+
+    return categories;
   }
 
-  findOne(id: string) {
-    const category = this.categories.find((category) => category.id === id);
+  async findOne(id: string) {
+    const category = await prisma.category.findFirst({
+      where: { id },
+    });
 
     if (!category) {
       throw new NotFoundException('Category not found');
@@ -27,44 +32,37 @@ export class CategoryService {
     return category;
   }
 
-  create(dto: CreateCategoryDto) {
-    const id = randomUUID();
-    const category = {
-      id,
-      ...dto,
-    };
+  async create(dto: CreateCategoryDto) {
+    const category = await prisma.category.create({
+      data: {
+        ...dto,
+      },
+    });
 
-    this.categories.push(category);
     return category;
   }
 
-  update(id: string, dto: CreateCategoryDto) {
-    const categoryIndex = this.categories.findIndex((user) => user.id === id);
-
-    if (categoryIndex === -1) {
+  async update(id: string, dto: CreateCategoryDto) {
+    try {
+      const category = await prisma.category.update({
+        where: { id },
+        data: {
+          ...dto,
+        },
+      });
+      return category;
+    } catch (error) {
       throw new NotFoundException('User not found');
     }
-
-    const updateCategory: Category = {
-      ...this.categories[categoryIndex],
-      ...dto,
-    };
-
-    this.categories.splice(categoryIndex, 1, updateCategory);
-
-    return updateCategory;
   }
 
-  delete(id: string) {
-    const categoryIndex = this.categories.findIndex(
-      (category) => category.id === id,
-    );
+  async delete(id: string) {
+    const result = await prisma.category.deleteMany({
+      where: { id },
+    });
 
-    if (categoryIndex === -1) {
+    if (result.count === 0) {
       throw new NotFoundException('Category not found');
     }
-
-    this.articleService.deleteLinksById('categoryId', id);
-    this.categories.splice(categoryIndex, 1);
   }
 }
