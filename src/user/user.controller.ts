@@ -25,17 +25,17 @@ export class UserController {
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'page', required: false })
   async findAll(@Query('page') page: string, @Query('limit') limit: string) {
-    return this.usersService.findAll({ page, limit });
+    return await this.usersService.findAll({ page, limit });
   }
 
   @Get(':id')
   async findOne(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.usersService.findOne(id);
+    return await this.usersService.findOne(id);
   }
 
   @Post()
   async create(@Body(new ValidatorPipe()) createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+    return await this.usersService.create(createUserDto);
   }
 
   @Put(':id')
@@ -43,12 +43,12 @@ export class UserController {
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body(new ValidatorPipe()) updatePasswordDto: UpdatePasswordDto,
   ) {
-    return this.usersService.update(id, updatePasswordDto);
+    return await this.usersService.update(id, updatePasswordDto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param('id', new ParseUUIDPipe()) id: string) {
-    this.usersService.delete(id);
+    await this.usersService.delete(id);
   }
 }
