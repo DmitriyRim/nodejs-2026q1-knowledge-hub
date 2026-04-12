@@ -28,22 +28,22 @@ export class CommentController {
     @Query('page') page: string,
     @Query('limit') limit: string,
   ) {
-    return this.commentService.findAll(articleId, { page, limit });
+    return await this.commentService.findAll(articleId, { page, limit });
   }
 
   @Get(':id')
   async findOne(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
-    return this.commentService.findOne(id);
+    return await this.commentService.findOne(id);
   }
 
   @Post()
   async create(@Body(new ValidatorPipe()) createCommentDto: CreateCommentDto) {
-    return this.commentService.create(createCommentDto);
+    return await this.commentService.create(createCommentDto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
-    this.commentService.delete(id);
+    await this.commentService.delete(id);
   }
 }

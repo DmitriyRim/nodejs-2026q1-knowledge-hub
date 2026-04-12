@@ -10,6 +10,6 @@ async function bootstrap() {
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('doc', app, documentFactory);
-  await app.listen(3000);
+  await app.listen(4000);
 }
 bootstrap();

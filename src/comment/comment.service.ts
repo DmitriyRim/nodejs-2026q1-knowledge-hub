@@ -6,10 +6,10 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { Comment } from './interfaces/comment.interfaces';
-import { randomUUID } from 'node:crypto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { ArticleService } from 'src/article/article.service';
 import { paginate, PaginatedOption } from 'src/utils/pagination';
+import { prisma } from 'lib/prisma';
 
 @Injectable()
 export class CommentService {
@@ -19,10 +19,10 @@ export class CommentService {
   ) {}
   private comments: Comment[] = [];
 
-  findAll(id: string, options: PaginatedOption) {
-    const comments = this.comments.filter(
-      (comment) => comment.articleId === id,
-    );
+  async findAll(id: string, options: PaginatedOption) {
+    const comments = await prisma.comment.findMany({
+      where: { articleId: id },
+    });
 
     if (options.limit && +options.limit > 0) {
       return paginate(options, comments);
@@ -30,8 +30,10 @@ export class CommentService {
     return comments;
   }
 
-  findOne(id: string): Comment {
-    const comment = this.comments.find((comment) => comment.id === id);
+  async findOne(id: string) {
+    const comment = await prisma.comment.findFirst({
+      where: { id },
+    });
 
     if (!comment) {
       throw new NotFoundException('Comment not found');
@@ -40,36 +42,35 @@ export class CommentService {
     return comment;
   }
 
-  create(dto: CreateCommentDto) {
-    if (!this.articleService.hasArticle(dto.articleId)) {
+  async create(dto: CreateCommentDto) {
+    const article = await prisma.article.findUnique({
+      where: { id: dto.articleId },
+    });
+
+    if (!article) {
       throw new UnprocessableEntityException(
         `articleId = ${dto.articleId} doesn't exist`,
       );
     }
 
-    const id = randomUUID();
-    const time = Date.now();
-    const comment = {
-      id,
-      authorId: dto.articleId ?? null,
-      createdAt: time,
-      ...dto,
-    };
+    const comment = await prisma.comment.create({
+      data: {
+        authorId: dto.articleId ?? null,
+        ...dto,
+      },
+    });
 
-    this.comments.push(comment);
     return comment;
   }
 
-  delete(id: string) {
-    const commentIndex = this.comments.findIndex(
-      (comment) => comment.id === id,
-    );
+  async delete(id: string) {
+    const result = await prisma.user.deleteMany({
+      where: { id },
+    });
 
-    if (commentIndex === -1) {
-      throw new NotFoundException('Comment not found');
+    if (result.count === 0) {
+      throw new NotFoundException('User not found');
     }
-
-    this.comments.splice(commentIndex, 1);
   }
 
   removeComments(key: 'authorId' | 'articleId', id: string) {
