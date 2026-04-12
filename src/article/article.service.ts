@@ -2,35 +2,31 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { paginate } from 'src/utils/pagination';
 import { prisma } from 'lib/prisma';
-import {
-  Article as PrismaArticle,
-  ArticleStatus,
-} from '../../generated/prisma/client';
+import { ArticleStatus } from '../../generated/prisma/client';
 
 @Injectable()
 export class ArticleService {
   async findAll(options: { [key: string]: string }) {
-    const tag = options?.tag;
-    let articles: PrismaArticle[];
+    const where: any = {};
 
-    if (tag) {
-      articles = await prisma.article.findMany({
-        where: {
-          tags: {
-            some: {
-              name: tag,
-            },
-          },
-        },
-      });
-    } else {
-      articles = await prisma.article.findMany();
+    if (options.status) {
+      where.status = options.status;
     }
 
-    const result = articles.map((article) => ({
-      ...article,
-      status: article.status.toLowerCase(),
-    }));
+    if (options.categoryId) {
+      where.categoryId = options.categoryId;
+    }
+
+    if (options.tag) {
+      where.tags = {
+        some: {
+          name: options.tag,
+        },
+      };
+    }
+
+    const articles = await prisma.article.findMany({ where });
+    const result = articles.map((article) => this.getArticle(article));
     if (options.limit && +options.limit > 0) {
       return paginate(options, result);
     }
@@ -47,7 +43,7 @@ export class ArticleService {
       throw new NotFoundException('Article not found');
     }
 
-    return article;
+    return this.getArticle(article);
   }
 
   async create(dto: CreateArticleDto) {
@@ -71,7 +67,7 @@ export class ArticleService {
       },
     });
 
-    return article;
+    return this.getArticle(article);
   }
 
   async update(id: string, dto: CreateArticleDto) {
@@ -96,7 +92,7 @@ export class ArticleService {
           },
         },
       });
-      return article;
+      return this.getArticle(article);
     } catch (error) {
       throw new NotFoundException('Article not found');
     }
@@ -114,5 +110,12 @@ export class ArticleService {
     await prisma.article.delete({
       where: { id },
     });
+  }
+
+  getArticle(data) {
+    return {
+      ...data,
+      status: data.status.toLowerCase(),
+    };
   }
 }
