@@ -40,17 +40,17 @@ export class ArticleController {
       ...(limit && { limit }),
       ...(page && { page }),
     };
-    return this.articleService.findAll(filterOptions);
+    return await this.articleService.findAll(filterOptions);
   }
 
   @Get(':id')
   async findOne(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
-    return this.articleService.findOne(id);
+    return await this.articleService.findOne(id);
   }
 
   @Post()
   async create(@Body(new ValidatorPipe()) createArticleDto: CreateArticleDto) {
-    return this.articleService.create(createArticleDto);
+    return await this.articleService.create(createArticleDto);
   }
 
   @Put(':id')
@@ -58,12 +58,12 @@ export class ArticleController {
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body(new ValidatorPipe()) updateArticleDto: CreateArticleDto,
   ) {
-    return this.articleService.update(id, updateArticleDto);
+    return await this.articleService.update(id, updateArticleDto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
-    this.articleService.delete(id);
+    await this.articleService.delete(id);
   }
 }
