@@ -7,20 +7,22 @@ import { ArticleStatus } from '../../generated/prisma/client';
 @Injectable()
 export class ArticleService {
   async findAll(options: { [key: string]: string }) {
+    const { status, categoryId, tag } = options;
     const where: any = {};
 
-    if (options.status) {
-      where.status = options.status;
+    if (status) {
+      const statusUpper = status.toUpperCase();
+      where.status = statusUpper;
     }
 
-    if (options.categoryId) {
-      where.categoryId = options.categoryId;
+    if (categoryId) {
+      where.categoryId = categoryId;
     }
 
-    if (options.tag) {
+    if (tag) {
       where.tags = {
         some: {
-          name: options.tag,
+          name: tag,
         },
       };
     }
