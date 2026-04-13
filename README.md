@@ -1,5 +1,13 @@
 # Knowledge Hub
 
+## Docker
+- Docker Hub image - [link](https://hub.docker.com/repository/docker/rimfis/nodejs-2026q1-knowledge-hub/image-management).
+- Security scanning(`docker scout cves <image>`):
+  - CRITICAL  0
+  - HIGH      15
+  - MEDIUM    10
+  - LOW       2
+
 ## Prerequisites
 
 - Git - [Download & Install Git](https://git-scm.com/downloads).
@@ -19,9 +27,10 @@ npm install
 
 ## Running application
 
-```
-npm start
-```
+1. Rename the ".env.example" file to ".env"
+2. Run `npx prisma generate` after schema changes
+3. Run containers `docker compose up`
+4. Seed Script `npx prisma db seed`
 
 After starting the app on port (4000 as default) you can open
 in your browser OpenAPI documentation by typing http://localhost:4000/doc/.
