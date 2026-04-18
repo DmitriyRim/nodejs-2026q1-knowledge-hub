@@ -27,7 +27,10 @@ export class ArticleService {
       };
     }
 
-    const articles = await prisma.article.findMany({ where });
+    const articles = await prisma.article.findMany({
+      where,
+      include: { tags: true },
+    });
     const result = articles.map((article) => this.getArticle(article));
     if (options.limit && +options.limit > 0) {
       return paginate(options, result);
@@ -39,6 +42,7 @@ export class ArticleService {
   async findOne(id: string) {
     const article = await prisma.article.findFirst({
       where: { id },
+      include: { tags: true },
     });
 
     if (!article) {
@@ -67,6 +71,7 @@ export class ArticleService {
           }),
         },
       },
+      include: { tags: true },
     });
 
     return this.getArticle(article);
@@ -93,6 +98,7 @@ export class ArticleService {
             }),
           },
         },
+        include: { tags: true },
       });
       return this.getArticle(article);
     } catch (error) {
@@ -118,6 +124,9 @@ export class ArticleService {
     return {
       ...data,
       status: data.status.toLowerCase(),
+      tags: (data.tags ?? []).map((t) => t.name),
+      createdAt: new Date(data.createdAt).getTime(),
+      updatedAt: new Date(data.updatedAt).getTime(),
     };
   }
 }

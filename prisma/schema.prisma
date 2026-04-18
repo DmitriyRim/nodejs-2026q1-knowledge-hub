@@ -67,8 +67,8 @@ model Comment {
   article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
   articleId String
 
-  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  authorId String
+  author   User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId String?
   
   createdAt DateTime   @default(now())
 }

@@ -61,7 +61,7 @@ export class CategoryService {
       where: { id },
     });
 
-    if (category) {
+    if (!category) {
       throw new NotFoundException('Category not found');
     }
 

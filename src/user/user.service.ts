@@ -113,8 +113,9 @@ export class UserService {
 
   removePasswordFromBody(user) {
     const results = { ...user };
-
     delete results.password;
+    results.createdAt = new Date(results.createdAt).getTime();
+    results.updatedAt = new Date(results.updatedAt).getTime();
     return results;
   }
 }

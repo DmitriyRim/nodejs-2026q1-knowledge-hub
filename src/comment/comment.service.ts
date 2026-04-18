@@ -9,15 +9,24 @@ import { prisma } from 'lib/prisma';
 
 @Injectable()
 export class CommentService {
+  private toResponse(comment) {
+    return {
+      ...comment,
+      createdAt: new Date(comment.createdAt).getTime(),
+    };
+  }
+
   async findAll(id: string, options: PaginatedOption) {
     const comments = await prisma.comment.findMany({
       where: { articleId: id },
     });
 
+    const mapped = comments.map((c) => this.toResponse(c));
+
     if (options.limit && +options.limit > 0) {
-      return paginate(options, comments);
+      return paginate(options, mapped);
     }
-    return comments;
+    return mapped;
   }
 
   async findOne(id: string) {
@@ -29,7 +38,7 @@ export class CommentService {
       throw new NotFoundException('Comment not found');
     }
 
-    return comment;
+    return this.toResponse(comment);
   }
 
   async create(dto: CreateCommentDto) {
@@ -45,12 +54,13 @@ export class CommentService {
 
     const comment = await prisma.comment.create({
       data: {
-        authorId: dto.articleId ?? null,
-        ...dto,
+        content: dto.content,
+        articleId: dto.articleId,
+        authorId: dto.authorId ?? null,
       },
     });
 
-    return comment;
+    return this.toResponse(comment);
   }
 
   async delete(id: string) {
