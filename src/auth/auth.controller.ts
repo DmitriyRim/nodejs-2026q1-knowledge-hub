@@ -12,8 +12,8 @@ export class AuthController {
   }
 
   @Post('login')
-  async login() {
-    return 'login';
+  async login(@Body(new ValidatorPipe()) signupUserDto: SignupUserDto) {
+    return await this.authService.login(signupUserDto);
   }
 
   @Post('refresh ')
