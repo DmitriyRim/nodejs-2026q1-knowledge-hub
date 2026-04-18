@@ -1,12 +1,11 @@
 import 'dotenv/config';
-import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '../generated/prisma/client';
 
 const connectionString = `${process.env.DATABASE_URL}`;
-const pool = new Pool({ connectionString });
-const adapter = new PrismaPg(pool);
+const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
+
 async function main() {
   const userAlice = await prisma.user.upsert({
     where: { login: 'Alice' },
@@ -25,22 +24,6 @@ async function main() {
       login: 'Bob',
       password: 'BobPass',
       role: 'ADMIN',
-      articles: {
-        create: [
-          {
-            title: 'ML',
-            content: 'Working with data and queries',
-            status: 'ARCHIVED',
-            tags: {
-              create: [
-                {
-                  name: 'ml',
-                },
-              ],
-            },
-          },
-        ],
-      },
     },
   });
 
@@ -54,26 +37,64 @@ async function main() {
     },
   });
 
+  const tagMl = await prisma.tag.upsert({
+    where: { name: 'ml' },
+    update: {},
+    create: { name: 'ml' },
+  });
+  const tagJson = await prisma.tag.upsert({
+    where: { name: 'json' },
+    update: {},
+    create: { name: 'json' },
+  });
+  const tagJs = await prisma.tag.upsert({
+    where: { name: 'js' },
+    update: {},
+    create: { name: 'js' },
+  });
+  const tagNode = await prisma.tag.upsert({
+    where: { name: 'node' },
+    update: {},
+    create: { name: 'node' },
+  });
+  const tagPostgresql = await prisma.tag.upsert({
+    where: { name: 'postgresql' },
+    update: {},
+    create: { name: 'postgresql' },
+  });
+  const tagSql = await prisma.tag.upsert({
+    where: { name: 'Sql' },
+    update: {},
+    create: { name: 'Sql' },
+  });
+  const tagPhp = await prisma.tag.upsert({
+    where: { name: 'php' },
+    update: {},
+    create: { name: 'php' },
+  });
+
+  const articleMl = await prisma.article.create({
+    data: {
+      title: 'ML',
+      content: 'Working with data and queries',
+      status: 'ARCHIVED',
+      authorId: userBob.id,
+      tags: { connect: [{ id: tagMl.id }] },
+    },
+  });
+
   const articleJson = await prisma.article.create({
     data: {
       title: 'JSON',
       content: 'Oh no json',
       status: 'DRAFT',
-
-      author: {
-        connect: { id: userAlice.id },
-      },
-
-      tags: {
-        create: [{ name: 'json' }],
-      },
+      authorId: userAlice.id,
+      tags: { connect: [{ id: tagJson.id }] },
     },
   });
 
-  const categoryJs = await prisma.category.upsert({
-    where: { name: 'js' },
-    update: {},
-    create: {
+  const categoryJs = await prisma.category.create({
+    data: {
       name: 'js',
       description: 'JavaScript',
       articles: {
@@ -82,39 +103,21 @@ async function main() {
             title: 'Promise',
             content: 'Something about promise',
             status: 'DRAFT',
-            tags: {
-              create: [
-                {
-                  name: 'js',
-                },
-                {
-                  name: 'node',
-                },
-              ],
-            },
+            tags: { connect: [{ id: tagJs.id }, { id: tagNode.id }] },
           },
           {
             title: 'Document',
             content: 'Something about Document',
             status: 'PUBLISHED',
-            tags: {
-              connectOrCreate: [
-                {
-                  where: { name: 'js' },
-                  create: { name: 'js' },
-                },
-              ],
-            },
+            tags: { connect: [{ id: tagJs.id }] },
           },
         ],
       },
     },
   });
 
-  const categoryPostgresql = await prisma.category.upsert({
-    where: { name: 'postgresql' },
-    update: {},
-    create: {
+  const categoryPostgresql = await prisma.category.create({
+    data: {
       name: 'PostgresQl',
       description: 'Postgresql',
       articles: {
@@ -122,28 +125,15 @@ async function main() {
           title: 'PostgresQl',
           content: 'Something about postgresql',
           status: 'ARCHIVED',
-          author: {
-            connect: { id: userSofia.id },
-          },
-          tags: {
-            create: [
-              {
-                name: 'postgresql',
-              },
-              {
-                name: 'Sql',
-              },
-            ],
-          },
+          authorId: userSofia.id,
+          tags: { connect: [{ id: tagPostgresql.id }, { id: tagSql.id }] },
         },
       },
     },
   });
 
-  const categoryPhp = await prisma.category.upsert({
-    where: { name: 'php' },
-    update: {},
-    create: {
+  const categoryPhp = await prisma.category.create({
+    data: {
       name: 'php',
       description: 'php',
       articles: {
@@ -151,54 +141,34 @@ async function main() {
           title: 'php',
           content: 'Something about php',
           status: 'PUBLISHED',
-          author: {
-            connect: { id: userAlice.id },
-          },
-          tags: {
-            create: [
-              {
-                name: 'php',
-              },
-            ],
-          },
+          authorId: userAlice.id,
+          tags: { connect: [{ id: tagPhp.id }] },
         },
       },
     },
   });
 
-  const comment = await prisma.comment.createMany({
+  await prisma.comment.createMany({
     data: [
-      {
-        content: 'Parse',
-        articleId: articleJson.id,
-        authorId: userAlice.id,
-      },
-      {
-        content: 'Stringify',
-        articleId: articleJson.id,
-        authorId: userBob.id,
-      },
-      {
-        content: 'Formate',
-        articleId: articleJson.id,
-        authorId: userSofia.id,
-      },
+      { content: 'Parse', articleId: articleJson.id, authorId: userAlice.id },
+      { content: 'Stringify', articleId: articleJson.id, authorId: userBob.id },
+      { content: 'Formate', articleId: articleJson.id, authorId: userSofia.id },
     ],
   });
 
   console.log({
     users: { userAlice, userBob, userSofia },
-    categories: { categoryJs, categoryPostgresql, categoryPhp, comment },
+    articles: { articleMl, articleJson },
+    categories: { categoryJs, categoryPostgresql, categoryPhp },
   });
 }
+
 main()
   .then(async () => {
     await prisma.$disconnect();
-    await pool.end();
   })
   .catch(async (e) => {
     console.error(e);
     await prisma.$disconnect();
-    await pool.end();
     process.exit(1);
   });
