@@ -55,7 +55,7 @@ model Article {
 
 model Category {
   id String @id @default(uuid())
-  name String @unique
+  name String
   description String
   articles Article[]
 }
@@ -67,7 +67,7 @@ model Comment {
   article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
   articleId String
 
-  author   User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  author   User?   @relation(fields: [authorId], references: [id], onDelete: Cascade)
   authorId String?
   
   createdAt DateTime   @default(now())

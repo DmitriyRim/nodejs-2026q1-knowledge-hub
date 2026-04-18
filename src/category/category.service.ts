@@ -1,15 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Category } from './interfaces/category.interfaces';
 import { CreateCategoryDto } from './dto/create-user.dto';
-import { ArticleService } from 'src/article/article.service';
 import { paginate, PaginatedOption } from 'src/utils/pagination';
 import { prisma } from 'lib/prisma';
 
 @Injectable()
 export class CategoryService {
-  constructor(private articleService: ArticleService) {}
-  private readonly categories: Category[] = [];
-
   async findAll(options: PaginatedOption) {
     const categories = await prisma.category.findMany();
 
@@ -34,11 +29,8 @@ export class CategoryService {
 
   async create(dto: CreateCategoryDto) {
     const category = await prisma.category.create({
-      data: {
-        ...dto,
-      },
+      data: { ...dto },
     });
-
     return category;
   }
 
