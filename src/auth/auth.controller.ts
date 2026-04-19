@@ -4,6 +4,7 @@ import { SignupUserDto } from './dto/signup-user.dto';
 import { AuthService } from './auth.service';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { Public } from './decorators/public.decorator';
+import { SkipThrottle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
@@ -21,6 +22,7 @@ export class AuthController {
     return await this.authService.login(signupUserDto);
   }
 
+  @SkipThrottle()
   @Public()
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
