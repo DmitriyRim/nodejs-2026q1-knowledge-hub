@@ -13,7 +13,6 @@ import {
   PaginatedResponse,
 } from 'src/utils/pagination';
 import { prisma } from 'lib/prisma';
-import { UserRole as Role } from '../../generated/prisma/client';
 
 @Injectable()
 export class UserService {
@@ -60,12 +59,12 @@ export class UserService {
         data: {
           login: dto.login,
           password: dto.password,
-          role: role.toUpperCase() as Role,
+          role,
         },
       });
       return this.removePasswordFromBody({
         ...user,
-        role: role.toLowerCase(),
+        role,
       });
     } catch (error) {
       throw new ConflictException('Login already exists');

@@ -4,8 +4,7 @@
 // Get a free hosted Postgres database in seconds: `npx create-db`
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
@@ -13,9 +12,9 @@ datasource db {
 }
 
 enum UserRole {
-  ADMIN  @map("admin")
-  EDITOR @map("editor")
-  VIEWER @map("viewer")
+  admin
+  editor
+  viewer
 }
 
 enum ArticleStatus {
@@ -28,7 +27,7 @@ model User {
   id String @id @default(uuid())
   login String @unique
   password String
-  role  UserRole    @default(VIEWER)
+  role  UserRole    @default(viewer)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   articles Article[]

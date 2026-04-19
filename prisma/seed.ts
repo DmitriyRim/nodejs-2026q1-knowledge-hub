@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { PrismaClient } from '../generated/prisma/client';
+import { PrismaClient } from '@prisma/client';
 
 const connectionString = `${process.env.DATABASE_URL}`;
 const adapter = new PrismaPg({ connectionString });
@@ -13,7 +13,7 @@ async function main() {
     create: {
       login: 'Alice',
       password: 'AlicePass',
-      role: 'EDITOR',
+      role: 'editor',
     },
   });
 
@@ -23,7 +23,7 @@ async function main() {
     create: {
       login: 'Bob',
       password: 'BobPass',
-      role: 'ADMIN',
+      role: 'admin',
     },
   });
 
@@ -33,7 +33,7 @@ async function main() {
     create: {
       login: 'Sofia',
       password: 'SofiaPass',
-      role: 'VIEWER',
+      role: 'viewer',
     },
   });
 
