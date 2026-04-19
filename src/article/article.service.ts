@@ -1,8 +1,14 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { paginate } from 'src/utils/pagination';
 import { prisma } from 'lib/prisma';
-import { ArticleStatus } from '../../generated/prisma/client';
+import { ArticleStatus } from '@prisma/client';
+import { Payload } from 'src/auth/interfaces/payload.interface';
+import { Role } from 'src/auth/interfaces/role.enum';
 
 @Injectable()
 export class ArticleService {
@@ -52,7 +58,11 @@ export class ArticleService {
     return this.getArticle(article);
   }
 
-  async create(dto: CreateArticleDto) {
+  async create(user: Payload, dto: CreateArticleDto) {
+    if (user.userId !== dto.authorId && user.role !== Role.ADMIN) {
+      throw new ForbiddenException('You can only edit your own articles');
+    }
+
     const status = dto.status ?? ArticleStatus.DRAFT;
     const tags = dto.tags ?? [];
     const article = await prisma.article.create({
@@ -77,9 +87,19 @@ export class ArticleService {
     return this.getArticle(article);
   }
 
-  async update(id: string, dto: CreateArticleDto) {
+  async update(user: Payload, id: string, dto: CreateArticleDto) {
+    const existing = await prisma.article.findUnique({ where: { id } });
+
+    if (!existing) {
+      throw new NotFoundException('Article not found');
+    }
+
+    if (user.role !== Role.ADMIN && existing.authorId !== user.userId) {
+      throw new ForbiddenException('You can only edit your own articles');
+    }
+
     try {
-      const status = dto.status ?? ArticleStatus.DRAFT;
+      const status = dto.status ?? existing.status;
       const tags = dto.tags ?? [];
       const article = await prisma.article.update({
         where: { id },
@@ -102,6 +122,7 @@ export class ArticleService {
       });
       return this.getArticle(article);
     } catch (error) {
+      if (error instanceof NotFoundException || error instanceof ForbiddenException) throw error;
       throw new NotFoundException('Article not found');
     }
   }

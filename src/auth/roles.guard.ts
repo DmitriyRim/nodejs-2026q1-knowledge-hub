@@ -26,7 +26,7 @@ export class RolesGuard implements CanActivate {
       throw new ForbiddenException('User not authenticated');
     }
 
-    if (!requiredRoles.some((role) => user.roles?.includes(role))) {
+    if (!requiredRoles.some((role) => user.role === role)) {
       throw new ForbiddenException('No access');
     }
 

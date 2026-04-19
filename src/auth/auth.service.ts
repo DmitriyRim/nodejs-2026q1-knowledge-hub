@@ -4,7 +4,7 @@ import {
   ForbiddenException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { UserRole } from 'generated/prisma/enums';
+import { UserRole } from '@prisma/client';
 import { prisma } from 'lib/prisma';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -19,14 +19,14 @@ export class AuthService {
         data: {
           login,
           password: await this.hashPassword(password),
-          role: UserRole.VIEWER,
+          role: UserRole.viewer,
         },
       });
 
       delete results.password;
       return {
         ...results,
-        role: results.role.toLowerCase(),
+        role: results,
         createdAt: new Date(results.createdAt).getTime(),
         updatedAt: new Date(results.updatedAt).getTime(),
       };

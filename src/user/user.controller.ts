@@ -10,12 +10,17 @@ import {
   HttpStatus,
   HttpCode,
   Query,
+  Req,
 } from '@nestjs/common';
+import { Request } from 'express';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
 import { UpdatePasswordDto } from './dto/update-password.dto';
 import { ApiQuery } from '@nestjs/swagger';
+import { Roles } from 'src/auth/decorators/roles.decorator';
+import { Role } from 'src/auth/interfaces/role.enum';
+import { Payload } from 'src/auth/interfaces/payload.interface';
 
 @Controller('user')
 export class UserController {
@@ -33,6 +38,7 @@ export class UserController {
     return await this.usersService.findOne(id);
   }
 
+  @Roles(Role.ADMIN)
   @Post()
   async create(@Body(new ValidatorPipe()) createUserDto: CreateUserDto) {
     return await this.usersService.create(createUserDto);
@@ -40,12 +46,15 @@ export class UserController {
 
   @Put(':id')
   async update(
+    @Req() req: Request,
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body(new ValidatorPipe()) updatePasswordDto: UpdatePasswordDto,
   ) {
-    return await this.usersService.update(id, updatePasswordDto);
+    const user = req['user'] as Payload;
+    return await this.usersService.update(user, id, updatePasswordDto);
   }
 
+  @Roles(Role.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param('id', new ParseUUIDPipe()) id: string) {

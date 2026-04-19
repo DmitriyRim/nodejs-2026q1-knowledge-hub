@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   Injectable,
   NotFoundException,
   UnprocessableEntityException,
@@ -6,6 +7,8 @@ import {
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { paginate, PaginatedOption } from 'src/utils/pagination';
 import { prisma } from 'lib/prisma';
+import { Payload } from 'src/auth/interfaces/payload.interface';
+import { Role } from 'src/auth/interfaces/role.enum';
 
 @Injectable()
 export class CommentService {
@@ -41,7 +44,7 @@ export class CommentService {
     return this.toResponse(comment);
   }
 
-  async create(dto: CreateCommentDto) {
+  async create(user: Payload, dto: CreateCommentDto) {
     const article = await prisma.article.findUnique({
       where: { id: dto.articleId },
     });
@@ -63,13 +66,17 @@ export class CommentService {
     return this.toResponse(comment);
   }
 
-  async delete(id: string) {
+  async delete(user: Payload, id: string) {
     const comment = await prisma.comment.findUnique({
       where: { id },
     });
 
     if (!comment) {
       throw new NotFoundException('Comment not found');
+    }
+
+    if (user.role !== Role.ADMIN && comment.authorId !== user.userId) {
+      throw new ForbiddenException('You can only delete your own comments');
     }
 
     await prisma.comment.delete({

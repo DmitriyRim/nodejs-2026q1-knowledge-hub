@@ -13,6 +13,8 @@ import {
   PaginatedResponse,
 } from 'src/utils/pagination';
 import { prisma } from 'lib/prisma';
+import { Payload } from 'src/auth/interfaces/payload.interface';
+import { Role } from 'src/auth/interfaces/role.enum';
 
 @Injectable()
 export class UserService {
@@ -71,15 +73,19 @@ export class UserService {
     }
   }
 
-  async update(id: string, dto: UpdatePasswordDto) {
-    const user = await prisma.user.findFirst({
+  async update(user: Payload, id: string, dto: UpdatePasswordDto) {
+    if (user.role !== Role.ADMIN && user.userId !== id) {
+      throw new ForbiddenException('You can only update your own account');
+    }
+
+    const found = await prisma.user.findFirst({
       where: { id },
     });
 
-    if (!user) {
+    if (!found) {
       throw new NotFoundException('User not found');
     }
-    if (user.password !== dto.oldPassword) {
+    if (found.password !== dto.oldPassword) {
       throw new ForbiddenException('oldPassword is wrong');
     }
 

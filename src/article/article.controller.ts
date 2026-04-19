@@ -10,11 +10,16 @@ import {
   Post,
   Put,
   Query,
+  Req,
 } from '@nestjs/common';
+import { Request } from 'express';
 import { ArticleService } from './article.service';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
 import { CreateArticleDto } from './dto/create-article.dto';
 import { ApiQuery } from '@nestjs/swagger';
+import { Roles } from 'src/auth/decorators/roles.decorator';
+import { Role } from 'src/auth/interfaces/role.enum';
+import { Payload } from 'src/auth/interfaces/payload.interface';
 
 @Controller('article')
 export class ArticleController {
@@ -48,19 +53,28 @@ export class ArticleController {
     return await this.articleService.findOne(id);
   }
 
+  @Roles(Role.ADMIN, Role.EDITOR)
   @Post()
-  async create(@Body(new ValidatorPipe()) createArticleDto: CreateArticleDto) {
-    return await this.articleService.create(createArticleDto);
+  async create(
+    @Req() req: Request,
+    @Body(new ValidatorPipe()) createArticleDto: CreateArticleDto,
+  ) {
+    const user = req['user'] as Payload;
+    return await this.articleService.create(user, createArticleDto);
   }
 
+  @Roles(Role.ADMIN, Role.EDITOR)
   @Put(':id')
   async update(
+    @Req() req: Request,
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body(new ValidatorPipe()) updateArticleDto: CreateArticleDto,
   ) {
-    return await this.articleService.update(id, updateArticleDto);
+    const user = req['user'] as Payload;
+    return await this.articleService.update(user, id, updateArticleDto);
   }
 
+  @Roles(Role.ADMIN)
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async delete(@Param('id', new ParseUUIDPipe({ version: '4' })) id: string) {
