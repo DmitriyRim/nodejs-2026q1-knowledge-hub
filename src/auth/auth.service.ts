@@ -7,16 +7,18 @@ import {
 import { UserRole } from 'generated/prisma/enums';
 import { prisma } from 'lib/prisma';
 import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
 
 @Injectable()
 export class AuthService {
   constructor(private jwtService: JwtService) {}
+
   async signup({ login, password }) {
     try {
       const results = await prisma.user.create({
         data: {
           login,
-          password: password,
+          password: await this.hashPassword(password),
           role: UserRole.VIEWER,
         },
       });
@@ -29,13 +31,14 @@ export class AuthService {
         updatedAt: new Date(results.updatedAt).getTime(),
       };
     } catch (error) {
+      console.log(error);
       throw new BadRequestException();
     }
   }
   async login({ login, password }) {
     const user = await prisma.user.findUnique({ where: { login } });
 
-    if (!user || user.password !== password) {
+    if (!user || !(await bcrypt.compare(password, user.password))) {
       throw new ForbiddenException('Invalid username or password');
     }
 
@@ -70,5 +73,15 @@ export class AuthService {
         expiresIn: process.env.TOKEN_REFRESH_EXPIRE_TIME,
       }),
     };
+  }
+
+  async hashPassword(password: string) {
+    try {
+      const salt = await bcrypt.genSalt(10);
+
+      return await bcrypt.hash(password, salt);
+    } catch (error) {
+      throw new Error('Bcrypt error');
+    }
   }
 }
