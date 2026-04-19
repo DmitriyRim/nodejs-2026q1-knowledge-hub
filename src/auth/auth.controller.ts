@@ -1,7 +1,8 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { ValidatorPipe } from 'src/validator/validator.pipe';
-import { SignupUserDto } from './dtd/signup-user.dto';
+import { SignupUserDto } from './dto/signup-user.dto';
 import { AuthService } from './auth.service';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -16,8 +17,9 @@ export class AuthController {
     return await this.authService.login(signupUserDto);
   }
 
-  @Post('refresh ')
-  async refresh() {
-    return 'login';
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  async refresh(@Body() refreshTokenDto: RefreshTokenDto) {
+    return await this.authService.refresh(refreshTokenDto);
   }
 }
