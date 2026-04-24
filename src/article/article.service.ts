@@ -4,11 +4,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CreateArticleDto } from './dto/create-article.dto';
-import { paginate } from 'src/utils/pagination';
-import { prisma } from 'lib/prisma';
+import { paginate } from '../utils/pagination';
+import { prisma } from '../../lib/prisma';
 import { ArticleStatus } from '@prisma/client';
-import { Payload } from 'src/auth/interfaces/payload.interface';
-import { Role } from 'src/auth/interfaces/role.enum';
+import { Payload } from '../auth/interfaces/payload.interface';
+import { Role } from '../auth/interfaces/role.enum';
 
 @Injectable()
 export class ArticleService {
@@ -122,7 +122,11 @@ export class ArticleService {
       });
       return this.getArticle(article);
     } catch (error) {
-      if (error instanceof NotFoundException || error instanceof ForbiddenException) throw error;
+      if (
+        error instanceof NotFoundException ||
+        error instanceof ForbiddenException
+      )
+        throw error;
       throw new NotFoundException('Article not found');
     }
   }

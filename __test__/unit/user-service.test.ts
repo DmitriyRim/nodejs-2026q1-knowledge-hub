@@ -2,14 +2,14 @@ import { beforeEach, describe, test, vi, expect } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { UserService } from '../../src/user/user.service';
 import { UserController } from '../../src/user/user.controller';
-import { User } from 'src/user/interfaces/user.interfaces';
-import { PaginatedResponse } from 'src/utils/pagination';
+import { User } from '../../src/user/interfaces/user.interfaces';
+import { PaginatedResponse } from '../../src/utils/pagination';
 import {
   ConflictException,
   ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
-import { UpdatePasswordDto } from 'src/user/dto/update-password.dto';
+import { UpdatePasswordDto } from '../../src/user/dto/update-password.dto';
 
 const { prismaMock } = vi.hoisted(() => ({
   prismaMock: {
@@ -85,7 +85,9 @@ describe('UserService', () => {
     test('Error when getting the user by id', async () => {
       prismaMock.user.findUnique.mockResolvedValue(null);
 
-      expect(userController.findOne('')).rejects.toThrow(NotFoundException);
+      await expect(userController.findOne('')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     test('Creating a user', async () => {
@@ -103,7 +105,7 @@ describe('UserService', () => {
 
       prismaMock.user.create.mockRejectedValue(new Error());
 
-      expect(userController.create(authData)).rejects.toThrow(
+      await expect(userController.create(authData)).rejects.toThrow(
         ConflictException,
       );
     });
@@ -117,7 +119,7 @@ describe('UserService', () => {
         },
       } as any;
 
-      expect(
+      await expect(
         userController.update(paylod, '2', {} as UpdatePasswordDto),
       ).rejects.toThrow(ForbiddenException);
     });
@@ -133,7 +135,7 @@ describe('UserService', () => {
 
       prismaMock.user.findFirst.mockResolvedValue(null);
 
-      expect(
+      await expect(
         userController.update(paylod, '2', {} as UpdatePasswordDto),
       ).rejects.toThrow(NotFoundException);
     });
@@ -152,7 +154,7 @@ describe('UserService', () => {
         password: 'invalid password',
       });
 
-      expect(
+      await expect(
         userController.update(
           paylod,
           '2',
@@ -187,7 +189,9 @@ describe('UserService', () => {
     test('The user was not found when deleting', async () => {
       prismaMock.user.findUnique.mockResolvedValue(null);
 
-      expect(userController.delete('')).rejects.toThrow(NotFoundException);
+      await expect(userController.delete('')).rejects.toThrow(
+        NotFoundException,
+      );
     });
 
     test('The user was found when deleting', async () => {
