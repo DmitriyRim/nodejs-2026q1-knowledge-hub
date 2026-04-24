@@ -49,9 +49,9 @@ describe('CommentService', () => {
     };
 
     test('Get all comments', async () => {
-      const articles = [comment];
+      const comments = [comment];
 
-      prismaMock.comment.findMany.mockResolvedValue(articles);
+      prismaMock.comment.findMany.mockResolvedValue(comments);
       const data = await commentController.findAll('', '', '');
       expect(Array.isArray(data)).toBe(true);
     });

@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCategoryDto } from './dto/create-user.dto';
-import { paginate, PaginatedOption } from 'src/utils/pagination';
-import { prisma } from 'lib/prisma';
+import { paginate, PaginatedOption } from '../utils/pagination';
+import { prisma } from '../../lib/prisma';
 
 @Injectable()
 export class CategoryService {
