@@ -1,7 +1,7 @@
+import { beforeEach, describe, test, vi, expect } from 'vitest';
 import { Test } from '@nestjs/testing';
 import { UserService } from '../../src/user/user.service';
 import { UserController } from '../../src/user/user.controller';
-import { beforeEach, describe, test, vi, expect } from 'vitest';
 import { User } from 'src/user/interfaces/user.interfaces';
 import { PaginatedResponse } from 'src/utils/pagination';
 import {
