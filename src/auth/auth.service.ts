@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { UserRole } from '@prisma/client';
-import { prisma } from 'lib/prisma';
+import { prisma } from '../../lib/prisma';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 
@@ -26,12 +26,11 @@ export class AuthService {
       delete results.password;
       return {
         ...results,
-        role: results,
+        role: results.role,
         createdAt: new Date(results.createdAt).getTime(),
         updatedAt: new Date(results.updatedAt).getTime(),
       };
     } catch (error) {
-      console.log(error);
       throw new BadRequestException();
     }
   }
@@ -45,6 +44,7 @@ export class AuthService {
     const payload = { userId: user.id, login, role: user.role };
     return this.getNewTokens(payload);
   }
+
   async refresh({ refreshToken }) {
     if (!refreshToken) {
       throw new UnauthorizedException();
