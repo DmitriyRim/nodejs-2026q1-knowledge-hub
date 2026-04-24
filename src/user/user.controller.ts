@@ -15,12 +15,12 @@ import {
 import { Request } from 'express';
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/create-user.dto';
-import { ValidatorPipe } from 'src/validator/validator.pipe';
+import { ValidatorPipe } from '../validator/validator.pipe';
 import { UpdatePasswordDto } from './dto/update-password.dto';
 import { ApiQuery } from '@nestjs/swagger';
-import { Roles } from 'src/auth/decorators/roles.decorator';
-import { Role } from 'src/auth/interfaces/role.enum';
-import { Payload } from 'src/auth/interfaces/payload.interface';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { Role } from '../auth/interfaces/role.enum';
+import { Payload } from '../auth/interfaces/payload.interface';
 
 @Controller('user')
 export class UserController {
@@ -46,7 +46,7 @@ export class UserController {
 
   @Put(':id')
   async update(
-    @Req() req: Request,
+    @Req() req: Payload,
     @Param('id', new ParseUUIDPipe()) id: string,
     @Body(new ValidatorPipe()) updatePasswordDto: UpdatePasswordDto,
   ) {
