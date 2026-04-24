@@ -5,10 +5,10 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import { CreateCommentDto } from './dto/create-comment.dto';
-import { paginate, PaginatedOption } from 'src/utils/pagination';
-import { prisma } from 'lib/prisma';
-import { Payload } from 'src/auth/interfaces/payload.interface';
-import { Role } from 'src/auth/interfaces/role.enum';
+import { paginate, PaginatedOption } from '../utils/pagination';
+import { prisma } from '../../lib/prisma';
+import { Payload } from '../auth/interfaces/payload.interface';
+import { Role } from '../auth/interfaces/role.enum';
 
 @Injectable()
 export class CommentService {
