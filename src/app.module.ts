@@ -8,7 +8,13 @@ import { CommentModule } from './comment/comment.module';
 import { AuthModule } from './auth/auth.module';
 
 @Module({
-  imports: [UserModule, ArticleModule, CategoryModule, CommentModule, AuthModule],
+  imports: [
+    UserModule,
+    ArticleModule,
+    CategoryModule,
+    CommentModule,
+    AuthModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
